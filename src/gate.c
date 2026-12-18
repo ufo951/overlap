@@ -1,6 +1,10 @@
 /* The gate sensor (gate.h).
  * SPDX-License-Identifier: AGPL-3.0-or-later */
+#include "config.h"
+
 #include "gate.h"
+
+#include <string.h>
 
 #include "driver/gpio.h"
 #include "esp_attr.h"
@@ -27,19 +31,19 @@ int gate_init(int gpio, int active_low, int pull, int holdoff_ms) {
     q = xQueueCreate(16, sizeof(int64_t));
     if (gpio < 0) { ESP_LOGI(TAG, "no gate sensor: laps from the console or the demo"); return 0; }
     holdoff_us = (int64_t)holdoff_ms * 1000;
-    gpio_config_t c = {
-        .pin_bit_mask = 1ULL << gpio,
-        .mode = GPIO_MODE_INPUT,
-        .pull_up_en = pull && active_low ? GPIO_PULLUP_ENABLE : GPIO_PULLUP_DISABLE,
-        .pull_down_en = pull && !active_low ? GPIO_PULLDOWN_ENABLE : GPIO_PULLDOWN_DISABLE,
-        .intr_type = active_low ? GPIO_INTR_NEGEDGE : GPIO_INTR_POSEDGE,
-    };
+    gpio_config_t c;
+    memset(&c, 0, sizeof c);
+    c.pin_bit_mask = 1ULL << gpio;
+    c.mode = GPIO_MODE_INPUT;
+    c.pull_up_en = pull && active_low ? GPIO_PULLUP_ENABLE : GPIO_PULLUP_DISABLE;
+    c.pull_down_en = pull && !active_low ? GPIO_PULLDOWN_ENABLE : GPIO_PULLDOWN_DISABLE;
+    c.intr_type = active_low ? GPIO_INTR_NEGEDGE : GPIO_INTR_POSEDGE;
     esp_err_t e = gpio_config(&c);
     if (e == ESP_OK) {
         e = gpio_install_isr_service(0);
         if (e == ESP_ERR_INVALID_STATE) e = ESP_OK;   /* already installed */
     }
-    if (e == ESP_OK) e = gpio_isr_handler_add(gpio, on_edge, NULL);
+    if (e == ESP_OK) e = gpio_isr_handler_add((gpio_num_t)gpio, on_edge, NULL);
     if (e != ESP_OK) { ESP_LOGE(TAG, "GPIO %d: %s", gpio, esp_err_to_name(e)); return -1; }
     ESP_LOGI(TAG, "gate on GPIO %d, active %s, holdoff %d ms", gpio, active_low ? "low" : "high", holdoff_ms);
     return 0;

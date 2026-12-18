@@ -7,6 +7,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define OLPT_PORT 47810
 #define OLPT_MAX 512             /* a datagram, at most */
 #define OLPT_MAX_LAPS 30         /* the result's lap list: the last 30 */
@@ -59,5 +63,9 @@ typedef struct {
 } olpt_reply;
 
 olpt_rx_kind olpt_parse_reply(const char *buf, size_t len, olpt_reply *r);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

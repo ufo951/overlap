@@ -6,6 +6,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct {
     int found;                   /* a goggle answered (here or ack) */
     int up;                      /* acks are coming back */
@@ -24,5 +28,9 @@ void link_poll(int64_t now_ms);
 /* To the goggles (or, before discovery, to every candidate). */
 void link_send(const char *buf, size_t len, int64_t now_ms);
 link_status link_get(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

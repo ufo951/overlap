@@ -8,6 +8,10 @@
 
 #include "olp_tx.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define RACE_MAX_LAPS 200        /* kept for the series and the result; older laps roll off */
 #define RACE_MAX_SERIES 10
 
@@ -55,5 +59,9 @@ void race_tick(race_t *r, int64_t now);
 
 /* The state to send now (seq left 0 for the caller). Points into r for the lap list. */
 void race_snapshot(const race_t *r, int64_t now, olpt_state *s);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

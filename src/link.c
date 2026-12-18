@@ -1,5 +1,7 @@
 /* The UDP link to the goggles (link.h).
  * SPDX-License-Identifier: AGPL-3.0-or-later */
+#include "config.h"
+
 #include "link.h"
 
 #include <errno.h>
@@ -11,6 +13,7 @@
 #include "lwip/inet.h"
 #include "lwip/sockets.h"
 
+#include "app.h"
 #include "olp_tx.h"
 
 #define HELLO_EVERY_MS 1000
@@ -26,11 +29,13 @@ static uint32_t goggles;         /* network order, 0 = not found */
 static int64_t hello_at, ack_at = -1, found_at;
 static link_status st;
 
-extern const char *overlap_version(void);
-
 static void send_to(uint32_t ip, const char *buf, size_t len) {
     if (sock < 0 || !ip) return;
-    struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons(OLPT_PORT), .sin_addr.s_addr = ip };
+    struct sockaddr_in a;
+    memset(&a, 0, sizeof a);
+    a.sin_family = AF_INET;
+    a.sin_port = htons(OLPT_PORT);
+    a.sin_addr.s_addr = ip;
     if (sendto(sock, buf, len, 0, (struct sockaddr *)&a, sizeof a) < 0 && errno != EAGAIN && errno != ENOMEM)
         ESP_LOGD(TAG, "sendto: %d", errno);
 }
@@ -52,7 +57,10 @@ int link_init(const char *fixed_ip) {
     if (sock < 0) { ESP_LOGE(TAG, "socket: %d", errno); return -1; }
     int one = 1;
     setsockopt(sock, SOL_SOCKET, SO_BROADCAST, &one, sizeof one);
-    struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = 0, .sin_addr.s_addr = htonl(INADDR_ANY) };
+    struct sockaddr_in a;
+    memset(&a, 0, sizeof a);
+    a.sin_family = AF_INET;
+    a.sin_addr.s_addr = htonl(INADDR_ANY);
     if (bind(sock, (struct sockaddr *)&a, sizeof a) < 0) { ESP_LOGE(TAG, "bind: %d", errno); close(sock); sock = -1; return -1; }
     fcntl(sock, F_SETFL, fcntl(sock, F_GETFL, 0) | O_NONBLOCK);
     return 0;
@@ -76,7 +84,9 @@ static void found(uint32_t ip, int64_t now) {
     if (goggles == ip) return;
     goggles = ip;
     st.found = 1;
-    inet_ntoa_r(*(struct in_addr *)&ip, st.addr, sizeof st.addr);
+    struct in_addr ia;
+    ia.s_addr = ip;
+    inet_ntoa_r(ia, st.addr, sizeof st.addr);
     ESP_LOGI(TAG, "goggles at %s", st.addr);
 }
 
