@@ -1,0 +1,135 @@
+menu "OverLap gate"
+
+    choice OVERLAP_WIFI_MODE
+        prompt "Wi-Fi"
+        default OVERLAP_WIFI_STA
+        help
+            How the ESP32 and the goggles meet.
+        config OVERLAP_WIFI_STA
+            bool "Join the goggles' hotspot (or any network the goggles are on)"
+        config OVERLAP_WIFI_AP
+            bool "Be the access point (goggles: Network → Mode → join)"
+    endchoice
+
+    config OVERLAP_WIFI_SSID
+        string "Wi-Fi name (SSID)"
+        default "tinkerglass"
+        help
+            STA: the network to join (the Network mod's hotspot is "tinkerglass" by default).
+            AP: the name of the network the ESP32 brings up.
+
+    config OVERLAP_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+        help
+            Empty for an open network. As the Network mod's hotspot shows it on the goggles.
+
+    config OVERLAP_WIFI_CHANNEL
+        int "AP channel"
+        depends on OVERLAP_WIFI_AP
+        range 1 13
+        default 1
+
+    config OVERLAP_GOGGLES_IP
+        string "Goggles' IP address (empty: find them)"
+        default ""
+        help
+            Empty: say hello to 192.168.4.1, the gateway and the subnet's broadcast address, and use
+            whoever answers. Set it when the goggles have a fixed address on a shared network.
+
+    config OVERLAP_GATE_GPIO
+        int "Gate sensor GPIO (-1: none)"
+        range -1 48
+        default 4
+        help
+            One edge per crossing: an IR break-beam, a laser and photodiode, an RSSI comparator, or another
+            timer's lap pulse.
+
+    config OVERLAP_GATE_ACTIVE_LOW
+        bool "The gate pulls the line low on a crossing"
+        default y
+
+    config OVERLAP_GATE_PULL
+        bool "Internal pull-up (active low) or pull-down (active high)"
+        default y
+
+    config OVERLAP_GATE_HOLDOFF_MS
+        int "Gate holdoff, ms (bounce and the rest of the quad passing)"
+        range 0 5000
+        default 300
+
+    config OVERLAP_BUTTON_GPIO
+        int "Start/stop button GPIO (-1: none; 0 is BOOT on most S3 boards)"
+        range -1 48
+        default 0
+        help
+            Active low, internal pull-up. Short press: start the race, or stop it. Long press (1.5 s):
+            close the race screen (the goggles hide the card), or open it again.
+
+    config OVERLAP_COUNTDOWN_S
+        int "Countdown, s (0: none, the first crossing starts the clock)"
+        range 0 10
+        default 3
+
+    config OVERLAP_TARGET_LAPS
+        int "Laps per race (0: a free race, stopped with the button)"
+        range 0 100
+        default 0
+
+    config OVERLAP_SERIES_N
+        int "Goal: N laps in a row (0 or 1: the best lap)"
+        range 0 10
+        default 0
+
+    config OVERLAP_MIN_LAP_MS
+        int "Shortest lap, ms (sooner crossings are ignored)"
+        range 0 600000
+        default 4000
+
+    choice OVERLAP_COMPARE
+        prompt "The gap compares the last lap with"
+        default OVERLAP_COMPARE_BEST
+        config OVERLAP_COMPARE_PREV
+            bool "the lap before it"
+        config OVERLAP_COMPARE_BEST
+            bool "the race's best before it"
+        config OVERLAP_COMPARE_PB
+            bool "the PB (kept on the ESP32)"
+    endchoice
+
+    config OVERLAP_PACK_COUNTER
+        bool "Number the packs (#1, #2, … one per race, kept across reboots)"
+        default y
+
+    config OVERLAP_SEND_LOOK
+        bool "Send the card's layout (otherwise the goggles' own setting holds)"
+        default n
+
+    config OVERLAP_LOOK_ANCHOR
+        string "Card position"
+        depends on OVERLAP_SEND_LOOK
+        default "top_center"
+        help
+            top_left, top_center, top_right, middle_left, middle_right, bottom_left, bottom_center, bottom_right
+
+    config OVERLAP_LOOK_COMPACT
+        bool "Compact card (one line)"
+        depends on OVERLAP_SEND_LOOK
+        default n
+
+    config OVERLAP_LOOK_SHOW
+        string "Lines shown (comma list of last, delta, pack, land)"
+        depends on OVERLAP_SEND_LOOK
+        default "last,delta,pack,land"
+
+    config OVERLAP_LOOK_OPACITY
+        int "Card background opacity, %"
+        depends on OVERLAP_SEND_LOOK
+        range 40 100
+        default 82
+
+    config OVERLAP_DEMO
+        bool "Demo: fly a fake pilot (no sensor needed)"
+        default n
+
+endmenu
