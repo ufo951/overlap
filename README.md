@@ -1,7 +1,7 @@
 # OverLap gate
 
-An ESP32 lap timer for FPV racing that sends live race data to the See tinkerglass-mod-overlap
-[React](https://github.com/juliensnz/tinkerglass-mod-overlap/tree/cf261129e213148d11e6f2a9051d7b3ea8338af7) for the UI library. goggle mod over Wi-Fi, so the goggles can show lap times without a phone.
+An ESP32 based lap timer for FPV racing that sends live race data to the DJI Goggles 3 by using this MOD
+[tinkerglass-mod-overlap](https://github.com/juliensnz/tinkerglass-mod-overlap/tree/cf261129e213148d11e6f2a9051d7b3ea8338af7) over Wi-Fi, so the DJI Goggles 3 can show lap times without a phone.
 
 A gate sensor on a GPIO pin detects each time the quad crosses the gate. The ESP32 runs the race (countdown, holeshot, laps, best lap, delta, personal best) and sends each change to the goggles as UDP datagrams in the OLP1 protocol. The goggles show it as an on-screen card.
 
