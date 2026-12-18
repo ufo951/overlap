@@ -84,19 +84,19 @@
 #define OVL_GOGGLES_IP ""                /* empty: find them */
 #endif
 #ifndef OVL_GATE_GPIO
-#define OVL_GATE_GPIO 4                  /* -1: no sensor */
+#define OVL_GATE_GPIO 19                  /* -1: no sensor */
 #endif
 #ifndef OVL_GATE_ACTIVE_LOW
-#define OVL_GATE_ACTIVE_LOW 1
+#define OVL_GATE_ACTIVE_LOW 0
 #endif
 #ifndef OVL_GATE_PULL
-#define OVL_GATE_PULL 1
+#define OVL_GATE_PULL 0
 #endif
 #ifndef OVL_GATE_HOLDOFF_MS
 #define OVL_GATE_HOLDOFF_MS 300
 #endif
 #ifndef OVL_BUTTON_GPIO
-#define OVL_BUTTON_GPIO 0                /* BOOT; -1: none */
+#define OVL_BUTTON_GPIO 18                /* BOOT; -1: none */
 #endif
 #ifndef OVL_COUNTDOWN_S
 #define OVL_COUNTDOWN_S 3                /* 0: the first crossing starts the clock */
