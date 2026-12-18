@@ -1,4 +1,4 @@
-# OverLap gate
+# DJI Goggles 3 lap timer using ESP32 and PIR sensor
 
 An ESP32 based lap timer for FPV racing that sends live race data to the DJI Goggles 3 by using this MOD
 [tinkerglass-mod-overlap](https://github.com/juliensnz/tinkerglass-mod-overlap/tree/cf261129e213148d11e6f2a9051d7b3ea8338af7) over Wi-Fi, so the DJI Goggles 3 can show lap times without a phone.
