@@ -19,14 +19,13 @@
 #include "freertos/queue.h"
 #include "freertos/task.h"
 #include "lwip/inet.h"
-#include "nvs.h"
-#include "nvs_flash.h"
 
 #include "app.h"
 #include "gate.h"
 #include "link.h"
 #include "olp_tx.h"
 #include "race.h"
+#include "store.h"
 
 #define VERSION "0.1.0"
 #define TICK_MS 10
@@ -52,22 +51,6 @@ static void check_init(esp_err_t e, const char *what) {
         ESP_LOGE(TAG, "%s: %s", what, esp_err_to_name(e));
         ESP_ERROR_CHECK(e);
     }
-}
-
-/* ---- persisted: PBs and the pack counter ---- */
-
-static nvs_handle_t nvs;
-
-static int32_t nvs_i32(const char *key) {
-    int32_t v = 0;
-    if (nvs) nvs_get_i32(nvs, key, &v);
-    return v;
-}
-
-static void nvs_put_i32(const char *key, int32_t v) {
-    if (!nvs) return;
-    nvs_set_i32(nvs, key, v);
-    nvs_commit(nvs);
 }
 
 /* ---- Wi-Fi: set from the event task, applied by the loop ---- */
@@ -205,7 +188,7 @@ static void label_pack(int32_t n) {
 static void start(int64_t now) {
     if (!race_start(&race, now)) return;
 #if OVL_PACK_COUNTER
-    nvs_put_i32("pack", ++pack_no);
+    store_put_i32("pack", ++pack_no);
     label_pack(pack_no);
 #endif
 }
@@ -287,13 +270,7 @@ void overlap_setup(void) {
 #ifdef ARDUINO
     esp_log_level_set("*", ESP_LOG_INFO);
 #endif
-    esp_err_t e = nvs_flash_init();
-    if (e == ESP_ERR_NVS_NO_FREE_PAGES || e == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        ESP_ERROR_CHECK(nvs_flash_erase());
-        e = nvs_flash_init();
-    }
-    ESP_ERROR_CHECK(e);
-    if (nvs_open("overlap", NVS_READWRITE, &nvs) != ESP_OK) nvs = 0;
+    store_open("overlap");
 
     race_cfg cfg = {
         OVL_COUNTDOWN_S,                      /* countdown_s */
@@ -303,9 +280,9 @@ void overlap_setup(void) {
         (race_cmp)OVL_COMPARE,                /* cmp */
     };
     snprintf(series_key, sizeof series_key, "pb%d", cfg.series_n > 1 ? cfg.series_n : 1);
-    race_init(&race, &cfg, new_sid(), nvs_i32("pb1"), cfg.series_n > 1 ? nvs_i32(series_key) : 0);
+    race_init(&race, &cfg, new_sid(), store_i32("pb1"), cfg.series_n > 1 ? store_i32(series_key) : 0);
 #if OVL_PACK_COUNTER
-    pack_no = nvs_i32("pack");
+    pack_no = store_i32("pack");
     label_pack(pack_no + 1);
 #endif
     ESP_LOGI(TAG, "OverLap gate %s: %d laps%s, countdown %d s, min lap %d ms, PB %ld ms", VERSION, cfg.target,
@@ -367,8 +344,8 @@ void overlap_step(void) {
 
     if (race.pb_changed) {
         race.pb_changed = 0;
-        nvs_put_i32("pb1", race.pb_lap);
-        if (race.cfg.series_n > 1) nvs_put_i32(series_key, race.pb_series);
+        store_put_i32("pb1", race.pb_lap);
+        if (race.cfg.series_n > 1) store_put_i32(series_key, race.pb_series);
         ESP_LOGI(TAG, "PB saved: %ld ms", (long)race.pb_lap);
     }
 
