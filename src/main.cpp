@@ -297,6 +297,14 @@ void overlap_setup(void) {
     bc.pull_up_en = GPIO_PULLUP_ENABLE;
     gpio_config(&bc);
 #endif
+#if OVL_LAP_GPIO >= 0
+    gpio_config_t lc;
+    memset(&lc, 0, sizeof lc);
+    lc.pin_bit_mask = 1ULL << OVL_LAP_GPIO;
+    lc.mode = GPIO_MODE_OUTPUT;
+    gpio_set_level((gpio_num_t)OVL_LAP_GPIO, 0);
+    gpio_config(&lc);
+#endif
     keys = xQueueCreate(16, 1);
 #ifndef ARDUINO
     xTaskCreate(console_task, "console", 3072, NULL, 3, NULL);
@@ -374,6 +382,16 @@ void overlap_step(void) {
         race_snapshot(&race, now, &s);
         s.seq = ++seq;                        /* every datagram: the goggles drop a seq that is not newer */
         int n = olpt_state_format(buf, sizeof buf, &s);
+        static int sent_laps;                 /* lap count in the last state sent */
+        if (race.laps > sent_laps) {
+            /* [LAP completed wifi] */
+#if OVL_LAP_GPIO >= 0
+            static int lap_level;
+            lap_level = !lap_level;
+            gpio_set_level((gpio_num_t)OVL_LAP_GPIO, lap_level);
+#endif
+        }
+        sent_laps = race.laps;
         if (n > 0) link_send(buf, (size_t)n, now);
         race.dirty = 0;
         sent_at = now;

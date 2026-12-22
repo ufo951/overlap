@@ -31,6 +31,7 @@
 #endif
 #define OVL_GATE_HOLDOFF_MS CONFIG_OVERLAP_GATE_HOLDOFF_MS
 #define OVL_BUTTON_GPIO CONFIG_OVERLAP_BUTTON_GPIO
+#define OVL_LAP_GPIO CONFIG_OVERLAP_LAP_GPIO
 #define OVL_COUNTDOWN_S CONFIG_OVERLAP_COUNTDOWN_S
 #define OVL_TARGET_LAPS CONFIG_OVERLAP_TARGET_LAPS
 #define OVL_SERIES_N CONFIG_OVERLAP_SERIES_N
@@ -98,8 +99,11 @@
 #ifndef OVL_BUTTON_GPIO
 #define OVL_BUTTON_GPIO 18                /* BOOT; -1: none */
 #endif
+#ifndef OVL_LAP_GPIO
+#define OVL_LAP_GPIO 26                  /* output, toggles as each completed lap is sent; -1: none */
+#endif
 #ifndef OVL_COUNTDOWN_S
-#define OVL_COUNTDOWN_S 3                /* 0: the first crossing starts the clock */
+#define OVL_COUNTDOWN_S 5                /* 0: the first crossing starts the clock */
 #endif
 #ifndef OVL_TARGET_LAPS
 #define OVL_TARGET_LAPS 0                /* 0: a free race, stopped with the button */

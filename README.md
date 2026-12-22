@@ -77,6 +77,7 @@ All settings are `OVL_*` macros in [src/config.h](src/config.h):
 | `OVL_GATE_PULL` | `0` | Enable the internal pull-up/pull-down |
 | `OVL_GATE_HOLDOFF_MS` | `300` | Ignore further edges for this long after a crossing |
 | `OVL_BUTTON_GPIO` | `18` | Start/stop button pin; `-1` for none |
+| `OVL_LAP_GPIO` | `26` | Output pin that changes level each time a newly completed lap is sent to the goggles; `-1` for none |
 | `OVL_COUNTDOWN_S` | `3` | `0`: the first crossing starts the clock |
 | `OVL_TARGET_LAPS` | `0` | `0`: a free race, stopped with the button |
 | `OVL_SERIES_N` | `0` | "N laps in a row" goal; `0`/`1` means best lap |

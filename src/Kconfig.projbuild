@@ -66,6 +66,14 @@ menu "OverLap gate"
             Active low, internal pull-up. Short press: start the race, or stop it. Long press (1.5 s):
             close the race screen (the goggles hide the card), or open it again.
 
+    config OVERLAP_LAP_GPIO
+        int "Lap output GPIO (-1: none)"
+        range -1 48
+        default 26
+        help
+            Changes level each time a newly completed lap is sent to the goggles. Starts low.
+            On the ESP32-S2/S3, GPIO 26 is wired to flash/PSRAM: pick another pin there.
+
     config OVERLAP_COUNTDOWN_S
         int "Countdown, s (0: none, the first crossing starts the clock)"
         range 0 10
